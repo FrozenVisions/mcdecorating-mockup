@@ -139,6 +139,7 @@ export function businessNode(config, areas) {
     },
     areaServed: [
       ...areas.map((area) => ({ "@type": "City", name: area.schemaName || area.name })),
+      ...["Coalisland", "Sixmilecross", "Castlederg", "Belleek", "Tempo", "Derrygonnelly"].map((name) => ({ "@type": "City", name })),
       { "@type": "AdministrativeArea", name: "County Tyrone", addressCountry: "GB" },
       { "@type": "AdministrativeArea", name: "County Fermanagh", addressCountry: "GB" },
       { "@type": "AdministrativeArea", name: "County Donegal", addressCountry: "IE" }

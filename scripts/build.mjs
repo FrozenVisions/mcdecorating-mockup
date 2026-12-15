@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import { areas } from "../content/areas.mjs";
+import { counties } from "../content/counties.mjs";
 import { services } from "../content/services.mjs";
 import { renderPage } from "./layout.mjs";
 import {
@@ -77,8 +78,8 @@ const homeMain = `<div class="hero">
   </picture>
   <div class="hero-shade" aria-hidden="true"></div>
   <div class="wrap hero-copy">
-    <h1>Painters and decorators in Omagh, County Tyrone</h1>
-    <p>MC Decorating is Martin Kelly. He paints and wallpapers houses and small businesses across County Tyrone and County Fermanagh, and he takes work on either side of the border, north or south, when the job suits.</p>
+    <h1>Painters and decorators in Omagh, County Tyrone and County Fermanagh</h1>
+    <p>MC Decorating is Martin Kelly, a painter and decorator based in Omagh. He paints and wallpapers houses and small businesses across County Tyrone and County Fermanagh, and he takes work on either side of the border, north or south, when the job suits.</p>
     <div class="chips"><span>100% recommended on Facebook</span><span>1,795 Facebook followers</span><span>Free, fair quotes</span><span>Small jobs and whole houses</span><span>North or south of the border</span></div>
     <p class="hero-actions"><a class="btn" href="/get-a-quote/">Get a free quote</a> <a class="btn alt" href="tel:${esc(config.phoneTel)}">Call ${esc(config.phoneDisplay)}</a></p>
   </div>
@@ -124,10 +125,10 @@ const homeMain = `<div class="hero">
 <section id="areas">
   <div class="wrap">
     <h2>Areas we cover</h2>
-    <p class="section-intro">Based in Omagh, working across Tyrone and Fermanagh. He also crosses the border, north or south, including into Donegal, when the job suits. The towns below have their own pages. Villages between them are covered too.</p>
+    <p class="section-intro">Based in Omagh, working across Tyrone and Fermanagh. He also crosses the border, north or south, including into Donegal, when the job suits. Read the county guides for <a href="/painters-decorators-tyrone/">painters and decorators in Tyrone</a> and <a href="/painters-decorators-fermanagh/">painters and decorators in Fermanagh</a>. The towns below have their own pages. Villages between them are covered too.</p>
     <div class="towns">
-      <div><h3>County Tyrone</h3><ul>${areas.filter((area) => area.group === "tyrone").map((area) => `<li><a href="/areas/${area.slug}/">${esc(area.name)}</a></li>`).join("")}</ul></div>
-      <div><h3>County Fermanagh</h3><ul>${areas.filter((area) => area.group === "fermanagh").map((area) => `<li><a href="/areas/${area.slug}/">${esc(area.name)}</a></li>`).join("")}</ul></div>
+      <div><h3><a href="/painters-decorators-tyrone/">County Tyrone</a></h3><ul>${areas.filter((area) => area.group === "tyrone").map((area) => `<li><a href="/areas/${area.slug}/">${esc(area.name)}</a></li>`).join("")}</ul></div>
+      <div><h3><a href="/painters-decorators-fermanagh/">County Fermanagh</a></h3><ul>${areas.filter((area) => area.group === "fermanagh").map((area) => `<li><a href="/areas/${area.slug}/">${esc(area.name)}</a></li>`).join("")}</ul></div>
     </div>
     <p><a href="/areas/">See all the areas, and the villages in between</a></p>
   </div>
@@ -151,16 +152,16 @@ const homeMain = `<div class="hero">
 writePage("/", renderPage({
   config, areas, services, posts,
   path: "/",
-  title: "Painters and Decorators in Omagh | MC Decorating",
-  description: "Painter and decorator in Omagh, Co. Tyrone. Interior and exterior painting, wallpapering and repairs across Tyrone and Fermanagh. Free quotes: 07907 588 541.",
+  title: "Painters and Decorators in Omagh | Tyrone and Fermanagh | MC Decorating",
+  description: "Painters and decorators in Omagh, for homes across County Tyrone and County Fermanagh. Interior and exterior painting, wallpapering and repairs. Free quotes: 07907 588 541.",
   image: `/images/jobs/${hero.src}.jpg`,
   main: homeMain
 }), { lastmod: feedDate, priority: "1.0", images: [hero, ...homeJobs] });
 
 const servicesMain = `${pageHero({
   crumbs: [{ name: "Home", href: "/" }, { name: "Services", href: "/services/" }],
-  title: "Painting and decorating services",
-  lede: "Five kinds of work, all quoted properly and all finished by the same person. Choose the one that matches the job, or say it is more than one.",
+  title: "Painting and decorating services in Omagh, Tyrone and Fermanagh",
+  lede: "Five kinds of work for houses and small businesses in Omagh, County Tyrone and County Fermanagh. All quoted properly, and all finished by the same person. Choose the one that matches the job, or say it is more than one.",
   config
 })}
 <section><div class="wrap"><div class="grid">
@@ -170,8 +171,8 @@ ${services.map((service) => `<a class="card card-link" href="/services/${service
 writePage("/services/", renderPage({
   config, areas, services, posts,
   path: "/services/",
-  title: "Painting and Decorating Services | MC Decorating",
-  description: "Interior painting, exterior painting, wallpapering, ceiling and wall repairs, and commercial decorating from MC Decorating in Omagh.",
+  title: "Painting and Decorating Services in Omagh, Tyrone and Fermanagh | MC Decorating",
+  description: "Interior and exterior painting, wallpapering, repairs and commercial decorating in Omagh, County Tyrone and County Fermanagh. Free quotes from MC Decorating.",
   main: servicesMain,
   extraLd: [crumbNode([{ name: "Home", href: "/" }, { name: "Services", href: "/services/" }], config)]
 }), { priority: "0.8" });
@@ -189,7 +190,7 @@ for (const service of services) {
 <section><div class="wrap">
   <div class="prose">${fill(service.html, config)}</div>
   ${related.length ? `<h2>Recent ${esc(service.name.toLowerCase())}</h2><p>These photographs show the work. They are not labelled by town.</p>${shots(related)}` : ""}
-  <p>Looking for a decorator in a particular town? See the <a href="/areas/">areas we cover</a>, or go straight to a <a href="/get-a-quote/">free quote</a>.</p>
+  <p>Looking for a decorator in a particular place? See <a href="/painters-decorators-tyrone/">painters and decorators in Tyrone</a>, <a href="/painters-decorators-fermanagh/">painters and decorators in Fermanagh</a>, or the full list of <a href="/areas/">areas we cover</a>. Or go straight to a <a href="/get-a-quote/">free quote</a>.</p>
   ${quoteBand(config)}
 </div></section>`;
   writePage(path, renderPage({
@@ -264,8 +265,8 @@ const areasMain = `${pageHero({
 })}
 <section><div class="wrap">
   <div class="prose">
-    <p>Martin is based in Omagh and works across County Tyrone and County Fermanagh. On his Facebook page he describes the business as Tyrone and Fermanagh, north or south. In practice that means he also takes jobs across the border, including into County Donegal, when the travel suits the work. It does not mean a standing round of the whole of Ireland.</p>
-    <p>If your town is not listed, you can still ask. Beragh, Sixmilecross, Seskinore, Trillick, Drumquin, Ballygawley, Ederney, Tempo, Derrygonnelly, Maguiresbridge and Lifford all sit on roads he already drives. Name the place on the quote form.</p>
+    <p>Martin is based in Omagh and works across <a href="/painters-decorators-tyrone/">County Tyrone</a> and <a href="/painters-decorators-fermanagh/">County Fermanagh</a>. On his Facebook page he describes the business as Tyrone and Fermanagh, north or south. In practice that means he also takes jobs across the border, including into County Donegal, when the travel suits the work. It does not mean a standing round of the whole of Ireland.</p>
+    <p>If your town is not listed, you can still ask. Beragh, Sixmilecross, Seskinore, Trillick, Drumquin, Ballygawley, Ederney, Tempo, Derrygonnelly, Maguiresbridge and Lifford all sit on roads he already drives. Coalisland, Castlederg and Belleek are covered as well. Name the place on the quote form. He will say if the distance suits the job.</p>
   </div>
   <div class="grid">
     ${areas.map((area) => `<a class="card card-link" href="/areas/${area.slug}/"><div><h2>${esc(area.name)}</h2><p class="meta">${esc(area.county)}</p><p>${esc(area.lede)}</p></div></a>`).join("")}
@@ -302,7 +303,7 @@ areas.forEach((area, index) => {
     ${serviceLinks(area.services)}
     <h2>Nearby</h2>
     <ul>${neighbours.map((neighbour) => `<li><a href="/areas/${neighbour.slug}/">${esc(neighbour.name)}</a>, ${esc(neighbour.county)}</li>`).join("")}</ul>
-    <p><a href="/areas/">All areas we cover</a></p>
+    <p>The wider round is <a href="${area.group === "tyrone" ? "/painters-decorators-tyrone/" : "/painters-decorators-fermanagh/"}">painters and decorators in ${area.group === "tyrone" ? "Tyrone" : "Fermanagh"}</a>. <a href="/areas/">All areas we cover</a>.</p>
   </div>
   <h2>Recent jobs</h2>
   <p>A few before and after photographs from the gallery. They show the kind of decorating Martin does. They are not labelled as ${esc(area.name)} jobs.</p>
@@ -319,6 +320,43 @@ areas.forEach((area, index) => {
     extraLd: [crumbNode(crumbs, config)]
   }), { priority: "0.7", images: picked });
 });
+
+for (const county of counties) {
+  const path = `/${county.slug}/`;
+  const crumbs = [
+    { name: "Home", href: "/" },
+    { name: "Areas we cover", href: "/areas/" },
+    { name: county.h1, href: path }
+  ];
+  const faqHtml = `<h2>${esc(county.faqHeading)}</h2>
+${county.faqs.map((faq) => `<h3>${esc(faq.q)}</h3><p>${esc(faq.a)}</p>`).join("\n")}`;
+  const main = `${pageHero({ crumbs, title: county.h1, lede: county.lede, config })}
+<section><div class="wrap">
+  <div class="prose">${fill(county.html, config)}
+  ${faqHtml}
+  </div>
+  ${quoteBand(config)}
+  <div class="quote-panel" id="quote">${quoteForm(config, county.formId)}</div>
+</div></section>`;
+  writePage(path, renderPage({
+    config, areas, services, posts,
+    path,
+    title: county.title,
+    description: county.description,
+    main,
+    extraLd: [
+      crumbNode(crumbs, config),
+      {
+        "@type": "FAQPage",
+        mainEntity: county.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.q,
+          acceptedAnswer: { "@type": "Answer", text: faq.a }
+        }))
+      }
+    ]
+  }), { lastmod: "2026-12-15", priority: "0.8" });
+}
 
 const quoteCrumbs = [{ name: "Home", href: "/" }, { name: "Get a free quote", href: "/get-a-quote/" }];
 const quoteMain = `${pageHero({

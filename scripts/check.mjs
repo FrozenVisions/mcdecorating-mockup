@@ -149,7 +149,7 @@ for (const html of quotePages) {
 
 const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-if (locs.length !== 40) fail(`expected 40 sitemap urls, found ${locs.length}`);
+if (locs.length !== 42) fail(`expected 42 sitemap urls, found ${locs.length}`);
 for (const loc of locs) {
   if (!loc.startsWith(config.baseUrl)) fail(`sitemap loc off-domain ${loc}`);
   const path = loc.slice(config.baseUrl.length);
@@ -174,6 +174,33 @@ function sitemapLastmod(urlPath) {
   return match ? match[1] : "";
 }
 if (sitemapLastmod("/") !== latestContentDate) fail("homepage sitemap lastmod is not the latest advice date");
+for (const countyPath of ["/painters-decorators-tyrone/", "/painters-decorators-fermanagh/"]) {
+  if (sitemapLastmod(countyPath) !== "2026-12-15") fail(`sitemap lastmod for ${countyPath} is not 2026-12-15`);
+  const countyHtml = readFileSync(join(root, countyPath.slice(1), "index.html"), "utf8");
+  if (!countyHtml.includes('"@type":"FAQPage"')) fail(`${countyPath} is missing FAQPage schema`);
+  if (!countyHtml.includes(`rel="canonical" href="${config.baseUrl}${countyPath}"`)) fail(`${countyPath} canonical is wrong`);
+}
+const homeHtml = readFileSync(join(root, "index.html"), "utf8");
+const ldMatch = homeHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+if (!ldMatch) fail("homepage is missing JSON-LD");
+else {
+  const business = JSON.parse(ldMatch[1])["@graph"].find((node) => Array.isArray(node["@type"]) && node["@type"].includes("HousePainter"));
+  if (!business) fail("homepage JSON-LD is missing HousePainter");
+  else {
+    if (business.telephone !== config.phoneTel) fail("business telephone changed");
+    if (business.email !== config.email) fail("business email changed");
+    if (business.address?.addressLocality !== config.addressLocality) fail("business locality changed");
+    if (business.address?.addressRegion !== config.addressRegion) fail("business region changed");
+    if (business.address?.addressCountry !== config.addressCountry) fail("business country changed");
+    const served = new Set((business.areaServed || []).map((area) => `${area["@type"]}:${area.name}`));
+    for (const name of ["County Tyrone", "County Fermanagh"]) {
+      if (!served.has(`AdministrativeArea:${name}`)) fail(`areaServed missing AdministrativeArea ${name}`);
+    }
+    for (const name of ["Omagh", "Dungannon", "Cookstown", "Strabane", "Coalisland", "Fintona", "Sixmilecross", "Newtownstewart", "Castlederg", "Enniskillen", "Irvinestown", "Lisnaskea", "Kesh", "Ballinamallard", "Belleek", "Tempo", "Derrygonnelly"]) {
+      if (!served.has(`City:${name}`)) fail(`areaServed missing City ${name}`);
+    }
+  }
+}
 if (sitemapLastmod("/blog/") !== latestContentDate) fail("blog index sitemap lastmod is not the latest advice date");
 if ((atom.match(/<entry>/g) || []).length !== posts.length) fail("Atom entry count does not match posts");
 for (const post of posts) {
