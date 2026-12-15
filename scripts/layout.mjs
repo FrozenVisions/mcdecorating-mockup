@@ -6,6 +6,7 @@ function social(config) {
 
 function current(path, href) {
   if (href === "/") return path === "/";
+  if (href === "/areas/" && path.startsWith("/painters-decorators-")) return true;
   return path === href || path.startsWith(href);
 }
 
@@ -40,8 +41,8 @@ export function renderPage({
     : "";
 
   const areaGroups = [
-    ["County Tyrone", areas.filter((area) => area.group === "tyrone")],
-    ["County Fermanagh", areas.filter((area) => area.group === "fermanagh")]
+    ["County Tyrone", areas.filter((area) => area.group === "tyrone"), "/painters-decorators-tyrone/", "Painters and decorators in Tyrone"],
+    ["County Fermanagh", areas.filter((area) => area.group === "fermanagh"), "/painters-decorators-fermanagh/", "Painters and decorators in Fermanagh"]
   ];
 
   return `<!doctype html>
@@ -119,7 +120,7 @@ ${main}
         <li><a href="/get-a-quote/">Get a free quote</a></li>
       </ul>
     </div>
-    ${areaGroups.map(([label, list]) => `<nav aria-label="${esc(label)}"><h2>${esc(label)}</h2><ul>${list.map((area) => `<li><a href="/areas/${area.slug}/">${esc(area.name)}</a></li>`).join("")}</ul></nav>`).join("")}
+    ${areaGroups.map(([label, list, href, linkLabel]) => `<nav aria-label="${esc(label)}"><h2>${esc(label)}</h2><ul><li><a href="${href}">${esc(linkLabel)}</a></li>${list.map((area) => `<li><a href="/areas/${area.slug}/">${esc(area.name)}</a></li>`).join("")}</ul></nav>`).join("")}
     <div>
       <h2>Advice</h2>
       <ul>

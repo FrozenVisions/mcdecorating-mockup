@@ -5,7 +5,7 @@ export const services = [
     title: "Interior Painting in Omagh, Tyrone and Fermanagh | MC Decorating",
     description: "Interior painting for homes in Omagh, Tyrone and Fermanagh. Walls, woodwork, stairs and ceilings, prepared properly. Free quotes from Martin Kelly.",
     h1: "Interior painting for homes in Omagh, Tyrone and Fermanagh",
-    lede: "Rooms, halls, stairs and woodwork, from a single wall to a whole house. Martin Kelly quotes the job in front of him. There is no set price list.",
+    lede: "Rooms, halls, stairs and woodwork for houses in Omagh, County Tyrone and County Fermanagh, from a single wall to a whole house. Martin Kelly quotes the job in front of him. There is no set price list.",
     image: "stair-panel-black-rail",
     html: `<p>Interior painting is most of the work: living rooms, bedrooms, kitchens, halls, stairs and landings, and the ceilings that show every missed patch of prep. A small job is welcome. So is a house that needs doing from the front door to the back bedroom.</p>
 <h2>What the job includes</h2>
@@ -31,11 +31,11 @@ export const services = [
     slug: "exterior-painting",
     name: "Exterior painting",
     title: "Exterior Painting in Omagh, Tyrone and Fermanagh | MC Decorating",
-    description: "Exterior painting for houses in Tyrone and Fermanagh. Render, pebbledash, fascias, doors and windows, timed around the weather. Free quotes.",
+    description: "Exterior painting for houses in Omagh, Tyrone and Fermanagh. Render, pebbledash, fascias, doors and windows, timed around the weather. Free quotes.",
     h1: "Exterior painting that respects the weather here",
-    lede: "Render, pebbledash, fascias, doors and windows for houses and small businesses. The coat only lasts if the wall is ready and the week is dry enough.",
+    lede: "Render, pebbledash, fascias, doors and windows for houses in Omagh, Tyrone and Fermanagh. The coat only lasts if the wall is ready and the week is dry enough.",
     image: null,
-    html: `<p>Exterior painting in Tyrone and Fermanagh is a preparation and weather job more than a colour job. Martin paints the outside of houses and small commercial buildings: rendered walls, pebbledash, masonry, fascias, soffits, bargeboards, doors, windows and garden walls.</p>
+    html: `<p>Exterior painting in Omagh, Tyrone and Fermanagh is a preparation and weather job more than a colour job. Martin paints the outside of houses and small commercial buildings: rendered walls, pebbledash, masonry, fascias, soffits, bargeboards, doors, windows and garden walls.</p>
 <h2>What the work involves</h2>
 <ul>
 <li>A look at the wall first. Paint will not hold on a wet or crumbling surface, and he would rather wait than trap water in it</li>
@@ -57,7 +57,7 @@ export const services = [
     title: "Wallpapering in Omagh, Tyrone and Fermanagh | MC Decorating",
     description: "Wallpapering in Omagh and across Tyrone and Fermanagh. Feature walls, halls, stairs and cloakrooms, with the walls prepared first. Free quotes.",
     h1: "Wallpapering for halls, stairs and feature walls",
-    lede: "From one feature wall to a hallway and stairs. The paper only looks right if the wall under it is sound, dry and flat.",
+    lede: "From one feature wall to a hallway and stairs, in Omagh and across Tyrone and Fermanagh. The paper only looks right if the wall under it is sound, dry and flat.",
     image: "cloakroom-floral-before-after",
     html: `<p>Martin hangs wallpaper through the houses he decorates: feature walls, full rooms, halls and the stairs, which are the drops that show a bad seam immediately. The gallery is the honest record of the papers. Large florals in downstairs toilets, willow-leaf in a bedroom, marble and stone effects in halls, botanicals above painted panelling, and art-deco fans above a dado.</p>
 <h2>What the job involves</h2>
@@ -77,10 +77,10 @@ export const services = [
   {
     slug: "ceiling-wall-repairs",
     name: "Ceiling and wall repairs",
-    title: "Ceiling and Wall Repairs in Omagh | MC Decorating",
+    title: "Ceiling and Wall Repairs in Omagh, Tyrone and Fermanagh | MC Decorating",
     description: "Cracks, holes and damaged patches made good before painting or wallpapering in Omagh, Tyrone and Fermanagh. Free quotes from Martin Kelly.",
     h1: "Ceiling and wall repairs before the decorating starts",
-    lede: "Cracks, holes and scarred plaster made good so paint and paper have a flat, sound surface. This is preparation for decorating, not structural building work.",
+    lede: "Cracks, holes and scarred plaster in homes across Omagh, Tyrone and Fermanagh, made good so paint and paper have a flat, sound surface. This is preparation for decorating, not structural building work.",
     image: "dining-ceiling-prep",
     html: `<p>Paint and paper both fail on a bad surface. Martin fills cracks, holes and dented patches, sands them flush, and primes them so the repair disappears under the finish. It is the work that happens before a room is decorated, and it is often the difference between a job that looks right in a month and one that does not.</p>
 <h2>The repairs he does as part of decorating</h2>
@@ -102,7 +102,7 @@ export const services = [
     title: "Commercial Decorating in Omagh, Tyrone and Fermanagh | MC Decorating",
     description: "Painting and decorating for shops, offices and rental turnarounds in Omagh, Tyrone and Fermanagh. Free quotes, with the work planned around the business where possible.",
     h1: "Decorating for shops, offices and rentals",
-    lede: "Shops, offices, salons, takeaways and houses between tenants. The same preparation as a home, planned so the premises are not disrupted for longer than the job needs.",
+    lede: "Shops, offices, salons, takeaways and houses between tenants in Omagh, Tyrone and Fermanagh. The same preparation as a home, planned so the premises are not disrupted for longer than the job needs.",
     image: null,
     html: `<p>Martin decorates commercial premises as well as houses: shops, offices, salons, takeaways, rental turnarounds and the stairs and landings in a small block. The standard is the same as the house work. Surfaces are made good, the finish is even, and the place is left fit to use.</p>
 <h2>How a commercial job is approached</h2>
