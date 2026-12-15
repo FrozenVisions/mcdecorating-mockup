@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://mcdecoratingni.co.uk/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <image:image>
       <image:loc>https://mcdecoratingni.co.uk/images/jobs/hallway-marble.jpg</image:loc>
       <image:title>Marble-effect hallway and stairs</image:title>
@@ -523,8 +523,17 @@
   </url>
   <url>
     <loc>https://mcdecoratingni.co.uk/blog/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-15</lastmod>
 
+  </url>
+  <url>
+    <loc>https://mcdecoratingni.co.uk/blog/kitchen-painting-omagh/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <image:image>
+      <image:loc>https://mcdecoratingni.co.uk/images/jobs/kitchen-splashback-before-after.jpg</image:loc>
+      <image:title>Kitchen before and after</image:title>
+      <image:caption>A kitchen Martin redecorated. The finished photograph shows painted walls and a white tiled splashback where the multicoloured tiles had been. The oak units stayed as they were.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://mcdecoratingni.co.uk/blog/ceiling-and-wall-repairs-omagh/</loc>
