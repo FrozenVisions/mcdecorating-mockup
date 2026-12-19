@@ -5,6 +5,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/check.mjs",
-    "optimise-image": "node scripts/optimise-image.mjs"
+    "optimise-image": "node scripts/optimise-image.mjs",
+    "responsive-images": "node scripts/make-responsive-images.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   }
 }

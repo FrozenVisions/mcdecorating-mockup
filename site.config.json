@@ -20,5 +20,7 @@
   "geo": {
     "latitude": 54.5977,
     "longitude": -7.3096
-  }
+  },
+  "indexNowKey": "0d86275bcd3a138992dd3e9c88aadda3",
+  "defaultImage": "/images/jobs/hallway-marble.jpg"
 }
