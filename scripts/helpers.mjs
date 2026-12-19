@@ -32,13 +32,38 @@ export function sortJobs(jobs) {
   });
 }
 
-export function picture(job, { lazy = true } = {}) {
+export function imageWidths(job) {
+  const widths = [];
+  if (job.width > 480) widths.push(480);
+  if (job.width > 800) widths.push(800);
+  widths.push(job.width);
+  return widths;
+}
+
+export function imageSrcset(job, ext) {
+  return imageWidths(job).map((width) => {
+    const file = width === job.width ? `${job.src}.${ext}` : `${job.src}-${width}.${ext}`;
+    return `/images/jobs/${file} ${width}w`;
+  }).join(", ");
+}
+
+export function picture(job, {
+  lazy = true,
+  sizes = "(max-width: 720px) calc(100vw - 40px), 360px",
+  className = ""
+} = {}) {
   const load = lazy
     ? 'loading="lazy" decoding="async"'
     : 'fetchpriority="high" decoding="async"';
-  return `<picture>
-    <source srcset="/images/jobs/${esc(job.src)}.webp" type="image/webp">
-    <img src="/images/jobs/${esc(job.src)}.jpg" alt="${esc(job.alt)}" width="${job.width}" height="${job.height}" ${load}>
+  const fallbackWidth = job.width > 800 ? 800 : job.width;
+  const fallback = fallbackWidth === job.width
+    ? `/images/jobs/${esc(job.src)}.jpg`
+    : `/images/jobs/${esc(job.src)}-${fallbackWidth}.jpg`;
+  const pictureClass = className ? ` class="${esc(className)}"` : "";
+  return `<picture${pictureClass}>
+    <source srcset="${esc(imageSrcset(job, "webp"))}" sizes="${esc(sizes)}" type="image/webp">
+    <source srcset="${esc(imageSrcset(job, "jpg"))}" sizes="${esc(sizes)}" type="image/jpeg">
+    <img src="${fallback}" alt="${esc(job.alt)}" width="${job.width}" height="${job.height}" ${load}>
   </picture>`;
 }
 
@@ -48,11 +73,27 @@ export function jobFigure(job, { link = "gallery" } = {}) {
   const services = (job.services || []).join(" ");
   return `<figure class="shot" id="${esc(job.id)}" data-ba="${job.beforeAfter ? "true" : "false"}" data-services="${esc(services)}">
     <a class="shot-open" href="${esc(href)}">
-      ${picture(job)}
+      ${picture(job, { sizes: "(max-width: 720px) calc(100vw - 40px), 360px" })}
       ${badge}
     </a>
     <figcaption><strong>${esc(job.title)}</strong><span>${esc(job.caption)}</span></figcaption>
   </figure>`;
+}
+
+export function faqHtml(heading, faqs) {
+  return `<h2>${esc(heading)}</h2>
+${faqs.map((faq) => `<h3>${esc(faq.q)}</h3><p>${esc(faq.a)}</p>`).join("\n")}`;
+}
+
+export function faqNode(faqs) {
+  return {
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.q,
+      acceptedAnswer: { "@type": "Answer", text: faq.a }
+    }))
+  };
 }
 
 export function crumbHtml(items) {
@@ -117,7 +158,7 @@ export function quoteForm(config, idPrefix) {
 
 export function businessNode(config, areas) {
   return {
-    "@type": ["HousePainter", "LocalBusiness"],
+    "@type": ["HousePainter", "HomeAndConstructionBusiness", "LocalBusiness"],
     "@id": `${config.baseUrl}/#business`,
     name: config.name,
     url: `${config.baseUrl}/`,
@@ -147,6 +188,32 @@ export function businessNode(config, areas) {
     sameAs: [config.facebook],
     description: "Painter and decorator based in Omagh, working across County Tyrone and County Fermanagh, and across the border when the job suits."
   };
+}
+
+export function websiteNode(config) {
+  return {
+    "@type": "WebSite",
+    "@id": `${config.baseUrl}/#website`,
+    url: `${config.baseUrl}/`,
+    name: config.name,
+    inLanguage: "en-GB",
+    publisher: { "@id": `${config.baseUrl}/#business` }
+  };
+}
+
+export function robotsTxt(config) {
+  if (config.robotsDisallowAll) return "User-agent: *\nDisallow: /\n";
+  const agents = [
+    "*",
+    "GPTBot",
+    "OAI-SearchBot",
+    "ChatGPT-User",
+    "ClaudeBot",
+    "PerplexityBot",
+    "Google-Extended",
+    "Applebot-Extended"
+  ];
+  return `${agents.map((agent) => `User-agent: ${agent}\nAllow: /`).join("\n\n")}\n\nSitemap: ${config.baseUrl}/sitemap.xml\n`;
 }
 
 export function crumbNode(items, config) {
