@@ -1,4 +1,4 @@
-import { esc, ldScript, businessNode, ICONS } from "./helpers.mjs";
+import { esc, ldScript, businessNode, websiteNode, ICONS } from "./helpers.mjs";
 
 function social(config) {
   return `<span class="soc"><a href="${esc(config.facebook)}" aria-label="MC Decorating on Facebook" rel="noopener noreferrer" target="_blank">${ICONS.facebook}</a><a href="${esc(config.whatsapp)}" aria-label="Message MC Decorating on WhatsApp" rel="noopener noreferrer">${ICONS.whatsapp}</a></span>`;
@@ -18,23 +18,28 @@ export function renderPage({
   path,
   title,
   description,
-  image = "/logo.png",
+  image = config.defaultImage || "/images/jobs/hallway-marble.jpg",
   main,
   extraLd = [],
   crumbs = null,
   ogType = "website",
   scripts = [],
-  dialog = false
+  dialog = false,
+  preload = null
 }) {
   const canonical = config.baseUrl + (path === "/404.html" ? "/404.html" : path);
-  const imageUrl = image.startsWith("http") ? image : config.baseUrl + image;
+  const imagePath = image || config.defaultImage || "/images/jobs/hallway-marble.jpg";
+  const imageUrl = imagePath.startsWith("http") ? imagePath : config.baseUrl + imagePath;
   const robots = config.noindex ? "noindex, nofollow" : "index, follow";
   const serviceLinks = services.map((service) => {
     const href = `/services/${service.slug}/`;
     return `<a href="${href}"${current(path, href) ? ' aria-current="page"' : ""}>${esc(service.name)}</a>`;
   }).join("");
   const servicesCurrent = path.startsWith("/services/");
-  const graph = [businessNode(config, areas), ...extraLd];
+  const graph = [businessNode(config, areas), websiteNode(config), ...extraLd];
+  const preloadTag = preload
+    ? `<link rel="preload" as="image" href="${esc(preload.href)}"${preload.srcset ? ` imagesrcset="${esc(preload.srcset)}" imagesizes="${esc(preload.sizes || "100vw")}"` : ""} type="${esc(preload.type || "image/webp")}" fetchpriority="high">`
+    : "";
   const scriptTags = ['<script src="/js/nav.js"></script>', '<script src="/js/quote-form.js"></script>', ...scripts.map((src) => `<script src="${src}"></script>`)].join("");
   const lightbox = dialog
     ? `<dialog id="lightbox" aria-label="Photograph"><div class="lightbox-card"><div class="lightbox-top"><button type="button" class="lightbox-close">Close</button></div><img id="lightbox-img" alt=""><p id="lightbox-cap"></p></div></dialog>`
@@ -68,8 +73,10 @@ export function renderPage({
 <meta name="twitter:image" content="${esc(imageUrl)}">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/favicon.png">
-<link rel="alternate" type="application/rss+xml" title="MC Decorating advice" href="${esc(config.baseUrl)}/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="MC Decorating advice" href="${esc(config.baseUrl)}/rss.xml">
+<link rel="alternate" type="application/rss+xml" title="MC Decorating advice feed" href="${esc(config.baseUrl)}/feed.xml">
 <link rel="alternate" type="application/atom+xml" title="MC Decorating advice" href="${esc(config.baseUrl)}/atom.xml">
+${preloadTag}
 <link rel="stylesheet" href="/style.css">
 ${ldScript(graph)}
 </head>
@@ -77,8 +84,8 @@ ${ldScript(graph)}
 <a class="skip" href="#content">Skip to content</a>
 <header>
   <div class="wrap nav">
-    <a class="logo" href="/"><img src="/logo.png" alt="MC Decorating" width="284" height="96"></a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <a class="logo" href="/"><picture><source srcset="/logo.webp" type="image/webp"><img src="/logo.png" alt="MC Decorating" width="284" height="96"></picture></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">Menu</button>
     <div class="nav-cluster" id="site-nav">
       <nav aria-label="Primary">
         <details class="nav-drop">

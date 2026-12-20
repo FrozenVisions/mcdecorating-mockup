@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync } from "fs";
 import { join } from "path";
 import { fileURLToPath } from "url";
-import { sortJobs } from "./helpers.mjs";
+import { robotsTxt, sortJobs } from "./helpers.mjs";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const config = JSON.parse(readFileSync(join(root, "site.config.json"), "utf8"));
@@ -52,6 +52,10 @@ for (const file of htmlFiles) {
     if (!canonical || !canonical[1].startsWith(config.baseUrl)) fail(`${rel} canonical is not on the configured domain`);
   }
   if ((html.match(/<h1[\s>]/g) || []).length !== 1) fail(`${rel} should have exactly one h1`);
+  if (!html.includes('property="og:image"')) fail(`${rel} is missing og:image`);
+  if (!html.includes('name="twitter:image"')) fail(`${rel} is missing twitter:image`);
+  if (!html.includes('name="twitter:card" content="summary_large_image"')) fail(`${rel} twitter card is not summary_large_image`);
+  if ((html.match(/rel="preload"/g) || []).length > 1) fail(`${rel} has duplicate preload tags`);
   if (!html.includes('href="#content"')) fail(`${rel} is missing a skip link`);
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
   const seen = new Set();
@@ -61,7 +65,12 @@ for (const file of htmlFiles) {
   }
   idMap.set(rel, seen);
 
-  const refs = [...html.matchAll(/\b(?:href|src|srcset)="([^"]+)"/g)].map((match) => match[1]);
+  const refs = [...html.matchAll(/\b(?:href|src|srcset)="([^"]+)"/g)].flatMap((match) => {
+    if (match[0].startsWith("srcset=")) {
+      return match[1].split(",").map((part) => part.trim().split(/\s+/)[0]).filter(Boolean);
+    }
+    return [match[1]];
+  });
   for (const ref of refs) {
     if (ref.startsWith("tel:")) {
       if (!ref.includes(config.phoneTel)) fail(`${rel} has an unexpected telephone link ${ref}`);
@@ -102,10 +111,21 @@ for (const file of htmlFiles) {
 }
 
 const robots = readFileSync(join(root, "robots.txt"), "utf8");
-const expectedRobots = config.robotsDisallowAll
-  ? "User-agent: *\nDisallow: /\n"
-  : `User-agent: *\nAllow: /\n\nSitemap: ${config.baseUrl}/sitemap.xml\n`;
-if (robots !== expectedRobots) fail("robots.txt does not match site.config.json");
+if (robots !== robotsTxt(config)) fail("robots.txt does not match site.config.json");
+for (const agent of ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "PerplexityBot", "Google-Extended", "Applebot-Extended"]) {
+  if (!robots.includes(`User-agent: ${agent}`)) fail(`robots.txt does not name ${agent}`);
+}
+const llms = readFileSync(join(root, "llms.txt"), "utf8");
+if (!llms.includes("MC Decorating") || !llms.includes(config.phoneDisplay) || !llms.includes(config.email)) {
+  fail("llms.txt is missing the published business facts");
+}
+if (!llms.includes("Omagh") || !llms.includes("Tyrone") || !llms.includes("Fermanagh")) {
+  fail("llms.txt is missing the published area facts");
+}
+const indexKey = readFileSync(join(root, `${config.indexNowKey}.txt`), "utf8").trim();
+if (indexKey !== config.indexNowKey) fail("IndexNow key file does not match site.config.json");
+try { statSync(join(root, "logo.webp")); }
+catch { fail("missing logo.webp"); }
 const cname = readFileSync(join(root, "CNAME"), "utf8").trim();
 const expectedHost = new URL(config.baseUrl).hostname;
 if (cname !== expectedHost) fail(`CNAME is ${cname}, expected ${expectedHost}`);
@@ -125,6 +145,12 @@ for (const job of jobs) {
   for (const ext of ["webp", "jpg"]) {
     try { statSync(join(root, "images/jobs", `${job.src}.${ext}`)); }
     catch { fail(`missing images/jobs/${job.src}.${ext}`); }
+    for (const width of [480, 800]) {
+      if (job.width > width) {
+        try { statSync(join(root, "images/jobs", `${job.src}-${width}.${ext}`)); }
+        catch { fail(`missing images/jobs/${job.src}-${width}.${ext}`); }
+      }
+    }
   }
 }
 
@@ -135,7 +161,7 @@ for (const post of posts) {
   catch { fail(`missing built post ${post.slug}`); }
 }
 
-const quotePages = ["index.html", "get-a-quote/index.html"].map((rel) => readFileSync(join(root, rel), "utf8"));
+const quotePages = ["index.html", "get-a-quote/index.html", "painters-decorators-tyrone/index.html", "painters-decorators-fermanagh/index.html"].map((rel) => readFileSync(join(root, rel), "utf8"));
 for (const html of quotePages) {
   if (!html.includes(`action="${config.formAction}"`)) fail("quote form action changed");
   if (!html.includes(`name="_cc" value="${config.formCc}"`)) fail("quote form cc changed");
@@ -158,8 +184,11 @@ for (const loc of locs) {
   catch { fail(`sitemap loc missing file ${rel}`); }
 }
 const feed = readFileSync(join(root, "feed.xml"), "utf8");
+const rss = readFileSync(join(root, "rss.xml"), "utf8");
 const atom = readFileSync(join(root, "atom.xml"), "utf8");
 if (!feed.includes("<item>")) fail("RSS feed has no items");
+if (!rss.includes("<item>")) fail("rss.xml has no items");
+if ((rss.match(/<item>/g) || []).length !== posts.length) fail("rss.xml item count does not match posts");
 if (!atom.includes("<entry>")) fail("Atom feed has no entries");
 if ((feed.match(/<item>/g) || []).length !== posts.length) fail("RSS item count does not match posts");
 const latestContentDate = posts.reduce((latest, post) => (post.date > latest ? post.date : latest), config.siteUpdated);
@@ -184,7 +213,10 @@ const homeHtml = readFileSync(join(root, "index.html"), "utf8");
 const ldMatch = homeHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
 if (!ldMatch) fail("homepage is missing JSON-LD");
 else {
-  const business = JSON.parse(ldMatch[1])["@graph"].find((node) => Array.isArray(node["@type"]) && node["@type"].includes("HousePainter"));
+  const graph = JSON.parse(ldMatch[1])["@graph"];
+  const business = graph.find((node) => Array.isArray(node["@type"]) && node["@type"].includes("HousePainter"));
+  if (!graph.find((node) => node["@type"] === "WebSite")) fail("homepage JSON-LD is missing WebSite");
+  if (!graph.find((node) => node["@type"] === "FAQPage")) fail("homepage JSON-LD is missing FAQPage");
   if (!business) fail("homepage JSON-LD is missing HousePainter");
   else {
     if (business.telephone !== config.phoneTel) fail("business telephone changed");
@@ -206,6 +238,11 @@ if ((atom.match(/<entry>/g) || []).length !== posts.length) fail("Atom entry cou
 for (const post of posts) {
   const built = readFileSync(join(root, "blog", post.slug, "index.html"), "utf8");
   if (!built.includes(`<time datetime="${post.date}">`)) fail(`built post ${post.slug} is missing date ${post.date}`);
+  if (!built.includes('class="answer-first"')) fail(`built post ${post.slug} is missing an answer-first summary`);
+  if (!built.includes('"@type":"FAQPage"')) fail(`built post ${post.slug} is missing FAQPage schema`);
+  if (!built.includes('property="og:image"') || !built.includes('name="twitter:image"') || !built.includes('name="twitter:card" content="summary_large_image"')) {
+    fail(`built post ${post.slug} is missing social image tags`);
+  }
   const marker = `<loc>${config.baseUrl}/blog/${post.slug}/</loc>`;
   const at = sitemap.indexOf(marker);
   if (at === -1) fail(`sitemap missing /blog/${post.slug}/`);

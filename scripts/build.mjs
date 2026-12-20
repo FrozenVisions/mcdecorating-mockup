@@ -3,17 +3,22 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import { areas } from "../content/areas.mjs";
 import { counties } from "../content/counties.mjs";
+import { areaFaqs, homeFaqs, postFaqs, quoteFaqs, serviceFaqs } from "../content/faqs.mjs";
 import { services } from "../content/services.mjs";
 import { renderPage } from "./layout.mjs";
 import {
   crumbNode,
   esc,
+  faqHtml,
+  faqNode,
   fill,
+  imageSrcset,
   jobFigure,
   pageHero,
   picture,
   quoteBand,
   quoteForm,
+  robotsTxt,
   sortJobs,
   xml
 } from "./helpers.mjs";
@@ -69,13 +74,11 @@ const cardImage = {
   "ceiling-wall-repairs": "dining-ceiling-prep"
 };
 
+const defaultImage = config.defaultImage || "/images/jobs/hallway-marble.jpg";
 const hero = byId["hallway-marble"];
 const homeJobs = jobs.filter((job) => job.beforeAfter && job.featured).slice(0, 6);
 const homeMain = `<div class="hero">
-  <picture class="hero-media">
-    <source srcset="/images/jobs/${hero.src}.webp" type="image/webp">
-    <img src="/images/jobs/${hero.src}.jpg" alt="${esc(hero.alt)}" width="${hero.width}" height="${hero.height}" fetchpriority="high" decoding="async">
-  </picture>
+  ${picture(hero, { lazy: false, sizes: "100vw", className: "hero-media" })}
   <div class="hero-shade" aria-hidden="true"></div>
   <div class="wrap hero-copy">
     <h1>Painters and decorators in Omagh, County Tyrone and County Fermanagh</h1>
@@ -91,7 +94,7 @@ const homeMain = `<div class="hero">
     <div class="grid">
       ${services.map((service) => {
         const image = cardImage[service.slug] ? byId[cardImage[service.slug]] : null;
-        return `<a class="card card-link" href="/services/${service.slug}/">${image ? picture(image) : ""}<div><h3>${esc(service.name)}</h3><p>${esc(service.lede)}</p><p>More about ${esc(service.name.toLowerCase())}</p></div></a>`;
+        return `<a class="card card-link" href="/services/${service.slug}/">${image ? picture(image, { sizes: "(max-width: 720px) calc(100vw - 40px), 340px" }) : ""}<div><h3>${esc(service.name)}</h3><p>${esc(service.lede)}</p><p>More about ${esc(service.name.toLowerCase())}</p></div></a>`;
       }).join("")}
     </div>
   </div>
@@ -133,6 +136,13 @@ const homeMain = `<div class="hero">
     <p><a href="/areas/">See all the areas, and the villages in between</a></p>
   </div>
 </section>
+<section>
+  <div class="wrap">
+    <div class="prose">
+      ${faqHtml("Questions people ask", homeFaqs)}
+    </div>
+  </div>
+</section>
 <section class="band">
   <div class="wrap">
     <h2>Advice for local homeowners</h2>
@@ -155,7 +165,14 @@ writePage("/", renderPage({
   title: "Painters and Decorators in Omagh | Tyrone and Fermanagh | MC Decorating",
   description: "Painters and decorators in Omagh, for homes across County Tyrone and County Fermanagh. Interior and exterior painting, wallpapering and repairs. Free quotes: 07907 588 541.",
   image: `/images/jobs/${hero.src}.jpg`,
-  main: homeMain
+  main: homeMain,
+  extraLd: [faqNode(homeFaqs)],
+  preload: {
+    href: `/images/jobs/${hero.src}-800.webp`,
+    srcset: imageSrcset(hero, "webp"),
+    sizes: "100vw",
+    type: "image/webp"
+  }
 }), { lastmod: feedDate, priority: "1.0", images: [hero, ...homeJobs] });
 
 const servicesMain = `${pageHero({
@@ -173,6 +190,7 @@ writePage("/services/", renderPage({
   path: "/services/",
   title: "Painting and Decorating Services in Omagh, Tyrone and Fermanagh | MC Decorating",
   description: "Interior and exterior painting, wallpapering, repairs and commercial decorating in Omagh, County Tyrone and County Fermanagh. Free quotes from MC Decorating.",
+  image: defaultImage,
   main: servicesMain,
   extraLd: [crumbNode([{ name: "Home", href: "/" }, { name: "Services", href: "/services/" }], config)]
 }), { priority: "0.8" });
@@ -186,9 +204,12 @@ for (const service of services) {
     { name: service.name, href: path }
   ];
   const imageJob = service.image ? byId[service.image] : related[0];
+  const faqs = serviceFaqs[service.slug] || [];
   const main = `${pageHero({ crumbs, title: service.h1, lede: service.lede, config })}
 <section><div class="wrap">
-  <div class="prose">${fill(service.html, config)}</div>
+  <div class="prose">${fill(service.html, config)}
+  ${faqs.length ? faqHtml(`Questions about ${service.name.toLowerCase()}`, faqs) : ""}
+  </div>
   ${related.length ? `<h2>Recent ${esc(service.name.toLowerCase())}</h2><p>These photographs show the work. They are not labelled by town.</p>${shots(related)}` : ""}
   <p>Looking for a decorator in a particular place? See <a href="/painters-decorators-tyrone/">painters and decorators in Tyrone</a>, <a href="/painters-decorators-fermanagh/">painters and decorators in Fermanagh</a>, or the full list of <a href="/areas/">areas we cover</a>. Or go straight to a <a href="/get-a-quote/">free quote</a>.</p>
   ${quoteBand(config)}
@@ -198,7 +219,7 @@ for (const service of services) {
     path,
     title: service.title,
     description: service.description,
-    image: imageJob ? `/images/jobs/${imageJob.src}.jpg` : "/logo.png",
+    image: imageJob ? `/images/jobs/${imageJob.src}.jpg` : defaultImage,
     main,
     extraLd: [
       crumbNode(crumbs, config),
@@ -210,7 +231,8 @@ for (const service of services) {
         description: service.description,
         provider: { "@id": `${config.baseUrl}/#business` },
         areaServed: ["County Tyrone", "County Fermanagh"]
-      }
+      },
+      ...(faqs.length ? [faqNode(faqs)] : [])
     ]
   }), { priority: "0.7", images: related });
 }
@@ -281,6 +303,7 @@ writePage("/areas/", renderPage({
   path: "/areas/",
   title: "Areas We Cover | Tyrone and Fermanagh | MC Decorating",
   description: "Painter and decorator covering Omagh and towns across County Tyrone and County Fermanagh, plus cross-border work when the job suits. Free quotes.",
+  image: defaultImage,
   main: areasMain,
   extraLd: [crumbNode([{ name: "Home", href: "/" }, { name: "Areas we cover", href: "/areas/" }], config)]
 }), { priority: "0.8" });
@@ -296,9 +319,11 @@ areas.forEach((area, index) => {
     { name: area.name, href: path }
   ];
   const neighbours = area.neighbours.map((slug) => areaBySlug[slug]);
+  const faqs = areaFaqs[area.slug] || [];
   const main = `${pageHero({ crumbs, title: area.h1, lede: area.lede, config })}
 <section><div class="wrap">
   <div class="prose">${fill(area.html, config)}
+    ${faqs.length ? faqHtml(`Questions about ${area.name}`, faqs) : ""}
     <h2>Services that come up in ${esc(area.name)}</h2>
     ${serviceLinks(area.services)}
     <h2>Nearby</h2>
@@ -317,7 +342,7 @@ areas.forEach((area, index) => {
     description: area.description,
     image: `/images/jobs/${picked[0].src}.jpg`,
     main,
-    extraLd: [crumbNode(crumbs, config)]
+    extraLd: [crumbNode(crumbs, config), ...(faqs.length ? [faqNode(faqs)] : [])]
   }), { priority: "0.7", images: picked });
 });
 
@@ -328,12 +353,10 @@ for (const county of counties) {
     { name: "Areas we cover", href: "/areas/" },
     { name: county.h1, href: path }
   ];
-  const faqHtml = `<h2>${esc(county.faqHeading)}</h2>
-${county.faqs.map((faq) => `<h3>${esc(faq.q)}</h3><p>${esc(faq.a)}</p>`).join("\n")}`;
   const main = `${pageHero({ crumbs, title: county.h1, lede: county.lede, config })}
 <section><div class="wrap">
   <div class="prose">${fill(county.html, config)}
-  ${faqHtml}
+  ${faqHtml(county.faqHeading, county.faqs)}
   </div>
   ${quoteBand(config)}
   <div class="quote-panel" id="quote">${quoteForm(config, county.formId)}</div>
@@ -343,17 +366,11 @@ ${county.faqs.map((faq) => `<h3>${esc(faq.q)}</h3><p>${esc(faq.a)}</p>`).join("\
     path,
     title: county.title,
     description: county.description,
+    image: defaultImage,
     main,
     extraLd: [
       crumbNode(crumbs, config),
-      {
-        "@type": "FAQPage",
-        mainEntity: county.faqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.q,
-          acceptedAnswer: { "@type": "Answer", text: faq.a }
-        }))
-      }
+      faqNode(county.faqs)
     ]
   }), { lastmod: "2026-12-15", priority: "0.8" });
 }
@@ -371,6 +388,9 @@ const quoteMain = `${pageHero({
     <p>Call <a href="tel:${esc(config.phoneTel)}">${esc(config.phoneDisplay)}</a>, <a href="${esc(config.whatsapp)}">WhatsApp</a> or email <a href="mailto:${esc(config.email)}">${esc(config.email)}</a> if that is easier than the form. If you have photos of the room, WhatsApp is the useful one.</p>
     <p>He covers Omagh and the towns on the <a href="/areas/">areas</a> pages, plus villages in between, and cross-border work when it suits.</p>
   </div>
+  <div class="prose">
+    ${faqHtml("Questions about a quote", quoteFaqs)}
+  </div>
   <div class="quote-panel" id="quote">${quoteForm(config, "quote")}</div>
 </div></section>`;
 
@@ -379,10 +399,12 @@ writePage("/get-a-quote/", renderPage({
   path: "/get-a-quote/",
   title: "Get a Free Quote | MC Decorating Omagh",
   description: "Ask Martin Kelly for a free painting or decorating quote in Omagh, Tyrone or Fermanagh. Call 07907 588 541 or send the form.",
+  image: defaultImage,
   main: quoteMain,
   extraLd: [
     crumbNode(quoteCrumbs, config),
-    { "@type": "ContactPage", name: "Get a free quote", url: `${config.baseUrl}/get-a-quote/` }
+    { "@type": "ContactPage", name: "Get a free quote", url: `${config.baseUrl}/get-a-quote/` },
+    faqNode(quoteFaqs)
   ]
 }), { priority: "0.9" });
 
@@ -402,6 +424,7 @@ writePage("/blog/", renderPage({
   path: "/blog/",
   title: "Painting and Decorating Advice | MC Decorating",
   description: "Advice for homeowners in Tyrone and Fermanagh on preparing a room before the decorator arrives, painting costs, damp-weather exterior paint, and wallpaper.",
+  image: defaultImage,
   main: blogMain,
   extraLd: [crumbNode(blogCrumbs, config)]
 }), { lastmod: feedDate, priority: "0.6" });
@@ -415,6 +438,7 @@ for (const post of posts) {
     { name: post.title, href: path }
   ];
   const others = posts.filter((item) => item.slug !== post.slug);
+  const faqs = postFaqs[post.slug] || [];
   const main = `${pageHero({
     crumbs,
     title: post.title,
@@ -423,12 +447,14 @@ for (const post of posts) {
   })}
 <article><div class="wrap prose">
   <p class="meta"><time datetime="${esc(post.date)}">${prettyDate(post.date)}</time></p>
+  <p class="answer-first">${esc(post.description)}</p>
   ${body}
+  ${faqs.length ? faqHtml("Questions this note answers", faqs) : ""}
   <h2>More advice</h2>
   <ul>${others.map((item) => `<li><a href="/blog/${item.slug}/">${esc(item.title)}</a></li>`).join("")}</ul>
 </div></article>
 <section><div class="wrap">${quoteBand(config)}</div></section>`;
-  const image = post.image ? `/images/jobs/${byId[post.image].src}.jpg` : "/logo.png";
+  const image = post.image ? `/images/jobs/${byId[post.image].src}.jpg` : defaultImage;
   writePage(path, renderPage({
     config, areas, services, posts,
     path,
@@ -449,7 +475,8 @@ for (const post of posts) {
         author: { "@type": "Organization", name: config.name, url: `${config.baseUrl}/` },
         publisher: { "@id": `${config.baseUrl}/#business` },
         image: config.baseUrl + image
-      }
+      },
+      ...(faqs.length ? [faqNode(faqs)] : [])
     ]
   }), { lastmod: post.date, priority: "0.5", images: post.image ? [byId[post.image]] : [] });
 }
@@ -518,6 +545,10 @@ ${posts.map((post) => `  <item>
 </rss>
 `;
 writeFile("feed.xml", rss);
+writeFile("rss.xml", rss.replace(
+  `<atom:link href="${xml(`${config.baseUrl}/feed.xml`)}" rel="self" type="application/rss+xml"/>`,
+  `<atom:link href="${xml(`${config.baseUrl}/rss.xml`)}" rel="self" type="application/rss+xml"/>`
+));
 
 const atom = `<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
@@ -539,9 +570,52 @@ ${posts.map((post) => `  <entry>
 `;
 writeFile("atom.xml", atom);
 
-const robots = config.robotsDisallowAll
-  ? "User-agent: *\nDisallow: /\n"
-  : `User-agent: *\nAllow: /\n\nSitemap: ${config.baseUrl}/sitemap.xml\n`;
-writeFile("robots.txt", robots);
+writeFile("robots.txt", robotsTxt(config));
+writeFile(`${config.indexNowKey}.txt`, `${config.indexNowKey}\n`);
+
+const llms = `# MC Decorating
+
+> Painter and decorator based in Omagh, County Tyrone. Interior and exterior painting, wallpapering, ceiling and wall repairs, and commercial decorating across County Tyrone and County Fermanagh.
+
+MC Decorating is Martin Kelly, a painter and decorator based in Omagh. He paints and wallpapers houses and small businesses across County Tyrone and County Fermanagh, and he takes work on either side of the border, north or south, when the job suits.
+
+## Contact
+
+- Phone: ${config.phoneDisplay}
+- Email: ${config.email}
+- WhatsApp: ${config.whatsapp}
+- Facebook: ${config.facebook}
+- Website: ${config.baseUrl}/
+- Free quote: ${config.baseUrl}/get-a-quote/
+
+## What the business does
+
+- Interior painting for rooms, halls, stairs, woodwork and ceilings
+- Exterior painting of render, pebbledash, fascias, doors and windows, timed around dry weather
+- Wallpapering of feature walls, halls, stairs and cloakrooms, once the wall is sound, dry and flat
+- Ceiling and wall repairs as making good for decorating, not structural work and not a damp-proof course
+- Commercial decorating for shops, offices, salons, takeaways and houses between tenants
+
+There is no published price list. Quotes are free and without obligation. The site states "100% recommended on Facebook" and "1,795 Facebook followers", which is wording already published on the homepage.
+
+## Area served
+
+Based in Omagh, County Tyrone. Works across County Tyrone and County Fermanagh. Cross-border work, including County Donegal, is taken when the job suits. There is no street address on the site because he is not a shop.
+
+Town pages: ${areas.map((area) => area.name).join(", ")}.
+County guides: ${config.baseUrl}/painters-decorators-tyrone/ and ${config.baseUrl}/painters-decorators-fermanagh/.
+
+## Main pages
+
+- Home: ${config.baseUrl}/
+- Services: ${config.baseUrl}/services/
+- Our work: ${config.baseUrl}/our-work/
+- Areas: ${config.baseUrl}/areas/
+- Advice: ${config.baseUrl}/blog/
+- Quote: ${config.baseUrl}/get-a-quote/
+- RSS: ${config.baseUrl}/rss.xml
+- Sitemap: ${config.baseUrl}/sitemap.xml
+`;
+writeFile("llms.txt", llms);
 
 console.log(`Built ${sitemap.length} pages, ${jobs.length} gallery jobs, ${posts.length} posts.`);
