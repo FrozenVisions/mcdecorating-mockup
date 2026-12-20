@@ -24,6 +24,12 @@ const pipeline = sharp(input, { failOn: "none" }).rotate();
 await pipeline.clone().webp({ quality: 74, effort: 5 }).toFile(join(root, "images/jobs", `${slug}.webp`));
 await pipeline.clone().jpeg({ quality: 78, mozjpeg: true }).toFile(join(root, "images/jobs", `${slug}.jpg`));
 const meta = await sharp(join(root, "images/jobs", `${slug}.jpg`)).metadata();
+for (const width of [480, 800]) {
+  if (!meta.width || meta.width <= width) continue;
+  const resized = sharp(join(root, "images/jobs", `${slug}.jpg`)).resize({ width, withoutEnlargement: true });
+  await resized.clone().webp({ quality: 74, effort: 5 }).toFile(join(root, "images/jobs", `${slug}-${width}.webp`));
+  await resized.clone().jpeg({ quality: 78, mozjpeg: true }).toFile(join(root, "images/jobs", `${slug}-${width}.jpg`));
+}
 console.log(JSON.stringify({
   id: slug,
   src: slug,

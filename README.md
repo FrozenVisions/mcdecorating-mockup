@@ -37,7 +37,7 @@ The gallery page reads `data/jobs.json`. Appending a job there updates the galle
    node scripts/optimise-image.mjs path/to/photo.jpg kitchen-units-june
    ```
 
-   That writes `images/jobs/kitchen-units-june.webp` and `.jpg`, strips camera location data, and prints a JSON stub.
+   That writes `images/jobs/kitchen-units-june.webp` and `.jpg`, plus 480px and 800px variants when the photo is larger, strips camera location data, and prints a JSON stub. To rebuild every sized variant from the existing photographs, run `npm run responsive-images` after `npm install --no-save sharp`.
 2. Fill in `title`, `alt` and `caption`. Describe what is actually in the picture. Do not name a town unless you know the job was there.
 3. Set `services` to one or more of `interior-painting`, `exterior-painting`, `wallpapering`, `ceiling-wall-repairs`, `commercial-decorating`.
 4. Set `beforeAfter` to `true` for a collage, and `featured` to `true` if it should lead the gallery. Higher `weight` sorts earlier within that group.
@@ -51,7 +51,7 @@ The gallery page reads `data/jobs.json`. Appending a job there updates the galle
 2. Add an object to `data/posts.json` with `slug`, `title`, `description`, `date` (`YYYY-MM-DD`), and optional `image` (a job `src` from the gallery, or leave it out).
 3. Run `node scripts/build.mjs`.
 
-That creates `/blog/your-slug/`, updates the advice index, `feed.xml`, `atom.xml` and `sitemap.xml`.
+That creates `/blog/your-slug/`, updates the advice index, `rss.xml`, `feed.xml`, `atom.xml` and `sitemap.xml`. Add a short FAQ for the new post in `content/faqs.mjs` if the article answers questions a homeowner would ask.
 
 Do not invent prices, testimonials, review counts, years in business, accreditations or customer names. The cost article may quote published UK guides only when it says clearly that they are not Martin's prices.
 
@@ -63,6 +63,15 @@ node scripts/check.mjs
 ```
 
 `check` confirms internal links, one heading per page, the FormSubmit action and `_next` return address, the robots meta tag, `robots.txt`, `CNAME`, gallery images, and that the sitemap matches real pages. It also fails if a built HTML, XML or text file still names the retired hostname `mcdecorating.wholelottasites.co.uk`.
+
+`llms.txt` is a plain-text summary for AI crawlers. `robots.txt` allows GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, PerplexityBot, Google-Extended and Applebot-Extended. The IndexNow key is in `site.config.json` and published as `/{key}.txt`. After a page is added or changed, ping IndexNow with:
+
+```
+node scripts/indexnow.mjs
+node scripts/indexnow.mjs /blog/your-slug/
+```
+
+Use `--dry-run` to print the payload without sending it.
 
 Generated HTML is what GitHub Pages serves. Source copy for towns, services and articles lives in `content/`. The gallery data lives in `data/jobs.json`.
 

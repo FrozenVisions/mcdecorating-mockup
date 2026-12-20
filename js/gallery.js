@@ -18,15 +18,33 @@
     return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  function imageWidths(job) {
+    var widths = [];
+    if (job.width > 480) widths.push(480);
+    if (job.width > 800) widths.push(800);
+    widths.push(job.width);
+    return widths;
+  }
+
+  function imageSrcset(job, ext) {
+    return imageWidths(job).map(function (width) {
+      var file = width === job.width ? job.src + "." + ext : job.src + "-" + width + "." + ext;
+      return "/images/jobs/" + file + " " + width + "w";
+    }).join(", ");
+  }
+
   function figure(job) {
     var services = (job.services || []).join(" ");
     var badge = job.beforeAfter ? '<span class="badge">Before and after</span>' : "";
+    var fallback = job.width > 800 ? "/images/jobs/" + esc(job.src) + "-800.jpg" : "/images/jobs/" + esc(job.src) + ".jpg";
+    var sizes = "(max-width: 720px) calc(100vw - 40px), 360px";
     return (
       '<figure class="shot" id="' + esc(job.id) + '" data-ba="' + (job.beforeAfter ? "true" : "false") + '" data-services="' + esc(services) + '">' +
         '<a class="shot-open" href="/images/jobs/' + esc(job.src) + '.jpg">' +
           '<picture>' +
-            '<source srcset="/images/jobs/' + esc(job.src) + '.webp" type="image/webp">' +
-            '<img src="/images/jobs/' + esc(job.src) + '.jpg" alt="' + esc(job.alt) + '" width="' + Number(job.width) + '" height="' + Number(job.height) + '" loading="lazy" decoding="async">' +
+            '<source srcset="' + esc(imageSrcset(job, "webp")) + '" sizes="' + sizes + '" type="image/webp">' +
+            '<source srcset="' + esc(imageSrcset(job, "jpg")) + '" sizes="' + sizes + '" type="image/jpeg">' +
+            '<img src="' + fallback + '" alt="' + esc(job.alt) + '" width="' + Number(job.width) + '" height="' + Number(job.height) + '" loading="lazy" decoding="async">' +
           "</picture>" +
           badge +
         "</a>" +
