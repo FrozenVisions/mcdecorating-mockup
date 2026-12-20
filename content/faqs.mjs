@@ -257,6 +257,20 @@ export const areaFaqs = {
 };
 
 export const postFaqs = {
+  "painter-and-decorator-enniskillen": [
+    {
+      q: "What does a painter and decorator Enniskillen booking cover?",
+      a: "Interior painting of rooms, halls, stairs and woodwork, exterior painting of render, pebbledash, fascias, doors and windows, wallpapering, ceiling and wall repairs, and commercial decorating. Name which of those you want. One room and a whole property are different bookings."
+    },
+    {
+      q: "Does an Enniskillen quote include the drive from Omagh?",
+      a: "Yes. Enniskillen is about forty minutes from Omagh down the A32 through Irvinestown. The quote includes that travel. It is not priced as if the house were a street in Omagh."
+    },
+    {
+      q: "Can outside walls in Enniskillen be painted in damp weather?",
+      a: "No. The loughs keep render and older stone damp. The work is planned around a dry spell. Lake air is not a reason to put interior emulsion on an outside wall."
+    }
+  ],
   "kitchen-painting-omagh": [
     {
       q: "What does kitchen painting in Omagh include?",
