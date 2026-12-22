@@ -257,6 +257,20 @@ export const areaFaqs = {
 };
 
 export const postFaqs = {
+  "interior-painting-fermanagh": [
+    {
+      q: "What does interior painting Fermanagh cover?",
+      a: "Rooms, halls, stairs and woodwork, from a single wall to a house done from the front door to the back bedroom. Name which rooms you want, and whether the ceilings and the woodwork go with them. One room and a whole interior are different bookings."
+    },
+    {
+      q: "Will a damp or cold wall near the loughs be painted?",
+      a: "Not while it is wet or still marked. Older ground-floor walls near the river in Ballinamallard, and houses around Lisnaskea, can hold damp even when the room smells fine. He does not install damp courses. Interior painting can go ahead when the house is heated and the surfaces are dry."
+    },
+    {
+      q: "Does a Fermanagh interior quote include the drive from Omagh?",
+      a: "Yes. Enniskillen is about forty minutes from Omagh down the A32 through Irvinestown. The quote includes that travel. It is not priced as if the house were a street in Omagh. Name the town, or the townland if you are on the edge."
+    }
+  ],
   "painter-and-decorator-enniskillen": [
     {
       q: "What does a painter and decorator Enniskillen booking cover?",
