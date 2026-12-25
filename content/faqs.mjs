@@ -257,6 +257,20 @@ export const areaFaqs = {
 };
 
 export const postFaqs = {
+  "painter-and-decorator-strabane": [
+    {
+      q: "What does a painter and decorator Strabane booking cover?",
+      a: "Interior painting of rooms, halls, stairs and woodwork, exterior painting of render, pebbledash, fascias, doors and windows, wallpapering, ceiling and wall repairs, and commercial decorating. Name which of those you want. One room and a whole property are different bookings."
+    },
+    {
+      q: "Does a Strabane quote include the drive from Omagh?",
+      a: "Yes. Strabane is about half an hour from Omagh on the A5, via Newtownstewart. The quote includes that travel. It is not priced as if the house were a street in Omagh."
+    },
+    {
+      q: "Can a shop in Strabane stay open during decorating?",
+      a: "For a shop or a takeaway, tell him the hours you open. He will plan around them where the job allows. He will not promise that every unit can be finished overnight."
+    }
+  ],
   "interior-painting-fermanagh": [
     {
       q: "What does interior painting Fermanagh cover?",
