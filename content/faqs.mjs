@@ -257,6 +257,20 @@ export const areaFaqs = {
 };
 
 export const postFaqs = {
+  "choosing-paint-colours-for-dark-rooms": [
+    {
+      q: "How should I test a paint colour in a dark room?",
+      a: "Put a sample on the actual wall and look at it in the morning and again in the evening before the whole room is committed. A chart or a phone screen is not the wall. If the light changes across the room, put the sample on more than one wall."
+    },
+    {
+      q: "Should I look at the sample with the lights on?",
+      a: "Yes. Many dark rooms are lived in under lamps and ceiling lights for a large part of the day. Look at the sample with the lights you actually use, because a warm bulb and a cooler bulb can make the same paint look different."
+    },
+    {
+      q: "Should the ceiling and woodwork be decided with the wall colour?",
+      a: "Yes. The ceiling, doors, frames and skirting sit against the wall, and in a dark room that contrast is what you notice first. Say whether the woodwork is included. Woodwork left yellow beside a fresh wall is why a room can still look half done."
+    }
+  ],
   "painter-and-decorator-strabane": [
     {
       q: "What does a painter and decorator Strabane booking cover?",
