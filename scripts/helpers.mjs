@@ -146,7 +146,7 @@ export function quoteForm(config, idPrefix) {
     </div>
     ${field("timescale", "Rough timescale", `<select id="${idPrefix}-timescale" required name="timescale"><option value="" selected disabled>When would you like it done?</option><option>As soon as you can</option><option>Within a month</option><option>In the next 1 to 3 months</option><option>Just planning ahead</option><option>Not sure yet</option></select>`)}
     ${field("message", "Message, optional", `<textarea id="${idPrefix}-message" name="message" rows="5" placeholder="Rooms, whether paper needs to come off, and anything that should be made good first"></textarea>`)}
-    <p class="quote-error note" role="alert" hidden></p>
+    <p class="quote-error note" role="alert" hidden>The enquiry was not sent. Please call <a href="tel:${esc(config.phoneTel)}">${esc(config.phoneDisplay)}</a> or email <a href="mailto:${esc(config.email)}">${esc(config.email)}</a>.</p>
     <button class="btn" type="submit">Request my quote</button>
     <p class="fine">This sends your request by email so Martin can reply about the quote. He uses these details for that, and nothing else.</p>
   </form>

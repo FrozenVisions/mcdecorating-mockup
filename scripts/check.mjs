@@ -171,7 +171,18 @@ for (const html of quotePages) {
   if (!html.includes('name="town"')) fail("quote form is missing town");
   if (!html.includes('name="service"')) fail("quote form is missing job type");
   if (!html.includes('name="message"')) fail("quote form is missing message");
+  const sendError = html.match(/<p class="quote-error note" role="alert"[^>]*>[\s\S]*?<\/p>/);
+  if (!sendError) fail("quote form is missing the send-failure message");
+  else {
+    if (!/not sent/i.test(sendError[0])) fail("quote form failure message does not say the enquiry was not sent");
+    if (!sendError[0].includes(`href="tel:${config.phoneTel}"`)) fail("quote form failure message is missing the phone link");
+    if (!sendError[0].includes(`href="mailto:${config.email}"`)) fail("quote form failure message is missing the email link");
+  }
 }
+const quoteJs = readFileSync(join(root, "js/quote-form.js"), "utf8");
+if (quoteJs.includes("form.submit(")) fail("quote form still falls back to a native FormSubmit navigation");
+if (!quoteJs.includes("AbortController") || !quoteJs.includes("setTimeout")) fail("quote form is missing a submit timeout");
+if (!quoteJs.includes("showSendError")) fail("quote form does not keep failed submissions on the page");
 
 const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);

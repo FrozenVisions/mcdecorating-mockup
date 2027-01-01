@@ -1,10 +1,32 @@
 (function () {
+  var DEFAULT_TIMEOUT_MS = 12000;
+
   function showThanks(form) {
     var error = form.querySelector(".quote-error");
     var thanks = form.parentElement.querySelector(".quote-thanks");
     if (error) error.hidden = true;
     form.hidden = true;
     if (thanks) thanks.hidden = false;
+  }
+
+  function showSendError(form) {
+    var error = form.querySelector(".quote-error");
+    var button = form.querySelector("button[type='submit']");
+    if (button) button.disabled = false;
+    if (!error) return;
+    if (!error.querySelector('a[href="tel:+447907588541"]') || !error.querySelector('a[href="mailto:martink.kelly@yahoo.co.uk"]')) {
+      error.innerHTML = 'The enquiry was not sent. Please call <a href="tel:+447907588541">07907 588 541</a> or email <a href="mailto:martink.kelly@yahoo.co.uk">martink.kelly@yahoo.co.uk</a>.';
+    }
+    error.hidden = false;
+  }
+
+  function deliveryConfirmed(response, data) {
+    return Boolean(response && response.ok && data && String(data.success).toLowerCase() === "true");
+  }
+
+  function submitTimeoutMs(form) {
+    var custom = Number(form.getAttribute("data-submit-timeout"));
+    return custom > 0 ? custom : DEFAULT_TIMEOUT_MS;
   }
 
   document.querySelectorAll("form.quote-form").forEach(function (form) {
@@ -19,36 +41,37 @@
       }
       var button = form.querySelector("button[type='submit']");
       var error = form.querySelector(".quote-error");
-      if (error) {
-        error.hidden = true;
-        error.textContent = "";
-      }
+      if (error) error.hidden = true;
       if (button) button.disabled = true;
+
       var endpoint = form.getAttribute("action").replace("://formsubmit.co/", "://formsubmit.co/ajax/");
-      fetch(endpoint, {
+      var controller = typeof AbortController === "function" ? new AbortController() : null;
+      var timer = setTimeout(function () {
+        if (controller) controller.abort();
+      }, submitTimeoutMs(form));
+      var options = {
         method: "POST",
         headers: { Accept: "application/json" },
         body: new FormData(form)
-      }).then(function (response) {
+      };
+      if (controller) options.signal = controller.signal;
+
+      fetch(endpoint, options).then(function (response) {
         return response.json().then(function (data) {
-          var success = data && String(data.success).toLowerCase() === "true";
-          if (!response.ok || !success) {
-            var rejected = new Error("submit failed");
-            rejected.formError = true;
-            throw rejected;
-          }
-          showThanks(form);
+          return { response: response, data: data };
+        }, function () {
+          return { response: response, data: null };
         });
-      }).catch(function (err) {
-        if (err && err.formError) {
-          if (button) button.disabled = false;
-          if (error) {
-            error.hidden = false;
-            error.textContent = "Sorry, that did not send. Please call 07907 588 541 or email martink.kelly@yahoo.co.uk.";
-          }
+      }).then(function (result) {
+        clearTimeout(timer);
+        if (!deliveryConfirmed(result.response, result.data)) {
+          showSendError(form);
           return;
         }
-        form.submit();
+        showThanks(form);
+      }).catch(function () {
+        clearTimeout(timer);
+        showSendError(form);
       });
     });
   });
