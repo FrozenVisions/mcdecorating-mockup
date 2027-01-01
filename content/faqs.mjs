@@ -257,6 +257,20 @@ export const areaFaqs = {
 };
 
 export const postFaqs = {
+  "interior-decorating-in-winter-northern-ireland": [
+    {
+      q: "Is January a good time to get rooms painted in Northern Ireland?",
+      a: "Yes, when the house is heated and the walls, ceilings and woodwork are dry. The rooms do not have to wait for a dry week outside. A cold spare room, or a ceiling that is still clammy, is a reason to wait."
+    },
+    {
+      q: "How should a house be heated and aired while paint dries in winter?",
+      a: "Keep the house at the heat you normally use, leave trickle vents open, and air the room without shutting it up or throwing every window wide for hours. Drying takes longer if the room is cold or the air is still. Do not stand a gas heater in a closed bedroom to hurry it along."
+    },
+    {
+      q: "Can outside walls be painted in January as well as the rooms?",
+      a: "Usually not. Exterior painting needs a dry surface and time for the coat to cure. Late spring through early autumn is the realistic window. Winter is often the wrong week even when the diary is free. The rooms and the outside can be quoted as separate lines."
+    }
+  ],
   "choosing-paint-colours-for-dark-rooms": [
     {
       q: "How should I test a paint colour in a dark room?",
